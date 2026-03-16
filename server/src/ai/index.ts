@@ -140,3 +140,57 @@ Respond with the JSON only.
   const response = await llm.invoke(prompt);
   return JSON.parse(response.content as string);
 };
+
+export const generateBuildInPublicContent = async ({
+  goal,
+  day,
+  topics,
+  notes,
+}: {
+  goal: string;
+  day: number;
+  topics: string[];
+  notes: string[];
+}): Promise<{ linkedin: string; twitter: string }> => {
+  const notesContext =
+    notes.length > 0
+      ? `\n\nLearner's Notes:\n${notes.map((n, i) => `${i + 1}. ${n}`).join("\n")}`
+      : "";
+
+  const prompt = `
+You are an AI Content Writer for developers who are building in public. Your task is to generate engaging social media posts about what a developer learned today.
+
+## Context:
+- Learning Journey Goal: "${goal}"
+- Day: ${day}
+- Topics Covered: ${topics.join(", ")}${notesContext}
+
+## Your Task:
+Generate TWO versions of a "build in public" post:
+
+1. **LinkedIn post**: Professional, informative, 3-5 short paragraphs. Share what was learned, key takeaways, and a reflection. Use a conversational but professional tone. Include relevant hashtags at the end. Do NOT use emojis excessively — max 2-3 total.
+
+2. **Twitter/X post**: Concise, punchy, max 280 characters. Capture the essence of what was learned. Include 2-3 hashtags. Should feel authentic and developer-friendly.
+
+## Output Format:
+Return a JSON object:
+{
+  "linkedin": "Your LinkedIn post here...",
+  "twitter": "Your Twitter post here..."
+}
+
+## Rules:
+- Write from the first-person perspective ("I", "my")
+- Make it sound authentic, not robotic
+- If notes are provided, incorporate specific learnings from them
+- Focus on the value and insights, not just listing topics
+- LinkedIn post should have line breaks between paragraphs (use \\n\\n)
+- Twitter post must be under 280 characters including hashtags
+- Return ONLY valid JSON, no additional text
+
+Respond with the JSON only.
+`;
+
+  const response = await llm.invoke(prompt);
+  return JSON.parse(response.content as string);
+};

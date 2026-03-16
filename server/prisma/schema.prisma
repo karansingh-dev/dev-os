@@ -33,8 +33,7 @@ model UserDetail {
 
   userId   String   @unique @db.Uuid
   interest String[]
-
-  skills String[]
+  skills   String[]
 
   @@map("user_detail")
 }
@@ -51,7 +50,7 @@ model Journey {
   createdOn DateTime @default(now())
   updatedOn DateTime @updatedAt
 
-  journey JourneyTask[]
+  tasks JourneyTask[]
 
   @@map("journey")
 }
@@ -59,18 +58,19 @@ model Journey {
 model JourneyTask {
   id String @unique @default(uuid()) @db.Uuid
 
-  journey                       Journey  @relation(fields: [journeyId], references: [id])
-  journeyId                     String   @db.Uuid
+  journey                       Journey   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  journeyId                     String    @db.Uuid
   topics                        String[]
   dayOnwhichItshouldBeCompleted Int
 
-  isDone      Boolean
-  completedOn Boolean
+  isDone      Boolean   @default(false)
+  completedOn DateTime?
 
   createdOn DateTime @default(now())
   updatedOn DateTime @updatedAt
 
   taskResource TaskResource[]
+  notes        Note[]
 
   @@map("journey_task")
 }
@@ -78,7 +78,7 @@ model JourneyTask {
 model TaskResource {
   id String @unique @default(uuid()) @db.Uuid
 
-  journeyTask   JourneyTask @relation(fields: [journeyTaskId], references: [id])
+  journeyTask   JourneyTask @relation(fields: [journeyTaskId], references: [id], onDelete: Cascade)
   journeyTaskId String      @db.Uuid
 
   url  String
@@ -88,4 +88,18 @@ model TaskResource {
   updatedOn DateTime @updatedAt
 
   @@map("task_resource")
+}
+
+model Note {
+  id String @unique @default(uuid()) @db.Uuid
+
+  journeyTask   JourneyTask @relation(fields: [journeyTaskId], references: [id], onDelete: Cascade)
+  journeyTaskId String      @db.Uuid
+
+  content String @db.Text
+
+  createdOn DateTime @default(now())
+  updatedOn DateTime @updatedAt
+
+  @@map("note")
 }
