@@ -12,8 +12,12 @@ interface User {
   id: string;
   username: string;
   isOnBoarded: boolean;
+  role: string;
   interests: string[];
   skills: string[];
+  currentStreak: number;
+  longestStreak: number;
+  totalXp: number;
 }
 
 interface AuthContextType {

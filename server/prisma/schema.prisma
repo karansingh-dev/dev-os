@@ -13,17 +13,36 @@ enum TaskResourceType {
   WEBSITE
 }
 
+enum ActivityType {
+  JOURNEY_CREATED
+  JOURNEY_COMPLETED
+  TASK_COMPLETED
+  NOTE_ADDED
+  RESOURCE_GENERATED
+  STREAK_MILESTONE
+  PORTFOLIO_UPDATED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
 model User {
-  id          String  @unique @default(uuid()) @db.Uuid
-  username    String  @unique
+  id          String   @unique @default(uuid()) @db.Uuid
+  username    String   @unique
   password    String
-  isOnBoarded Boolean @default(false)
+  isOnBoarded Boolean  @default(false)
+  role        UserRole @default(USER)
 
   createdOn DateTime @default(now())
   updatedOn DateTime @updatedAt
 
   userDetails UserDetail?
   journey     Journey[]
+  bookmarks   Bookmark[]
+  activities  Activity[]
+  portfolio   Portfolio?
 
   @@map("user")
 }
@@ -34,6 +53,11 @@ model UserDetail {
   userId   String   @unique @db.Uuid
   interest String[]
   skills   String[]
+
+  currentStreak  Int      @default(0)
+  longestStreak  Int      @default(0)
+  lastActiveDate DateTime?
+  totalXp        Int      @default(0)
 
   @@map("user_detail")
 }
@@ -52,6 +76,7 @@ model Journey {
 
   tasks JourneyTask[]
 
+  @@index([userId])
   @@map("journey")
 }
 
@@ -72,6 +97,7 @@ model JourneyTask {
   taskResource TaskResource[]
   notes        Note[]
 
+  @@index([journeyId])
   @@map("journey_task")
 }
 
@@ -87,6 +113,9 @@ model TaskResource {
   createdOn DateTime @default(now())
   updatedOn DateTime @updatedAt
 
+  bookmarks Bookmark[]
+
+  @@index([journeyTaskId])
   @@map("task_resource")
 }
 
@@ -101,5 +130,74 @@ model Note {
   createdOn DateTime @default(now())
   updatedOn DateTime @updatedAt
 
+  @@index([journeyTaskId])
   @@map("note")
+}
+
+model Bookmark {
+  id String @unique @default(uuid()) @db.Uuid
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+
+  resource   TaskResource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  resourceId String?       @db.Uuid
+
+  title String?
+  url   String?
+  note  String?
+
+  createdOn DateTime @default(now())
+
+  @@index([userId])
+  @@map("bookmark")
+}
+
+model Activity {
+  id String @unique @default(uuid()) @db.Uuid
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+
+  type        ActivityType
+  description String
+  metadata    Json?
+
+  createdOn DateTime @default(now())
+
+  @@index([userId, createdOn])
+  @@map("activity")
+}
+
+model Portfolio {
+  id String @unique @default(uuid()) @db.Uuid
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique @db.Uuid
+
+  slug String @unique
+
+  displayName String
+  title       String?
+  bio         String?  @db.Text
+  avatarUrl   String?
+  location    String?
+  website     String?
+  githubUrl   String?
+  linkedinUrl String?
+  twitterUrl  String?
+
+  skills     String[]
+  experience Json[]
+  projects   Json[]
+  education  Json[]
+
+  theme     String @default("dark")
+  isPublic  Boolean @default(true)
+
+  createdOn DateTime @default(now())
+  updatedOn DateTime @updatedAt
+
+  @@index([slug])
+  @@map("portfolio")
 }
